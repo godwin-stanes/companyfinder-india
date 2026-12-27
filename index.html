@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f2">
+  <meta name="description" content="A fast, searchable directory of Indian company records.">
+  <title>CompanyFinder India — Company Search</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14263d;
+      --muted: #68778a;
+      --line: #dce3eb;
+      --paper: #f5f7fa;
+      --card: #ffffff;
+      --green: #24568a;
+      --green-dark: #173b65;
+      --green-soft: #edf3fa;
+      --gold: #bf913b;
+      --shadow: 0 14px 34px rgba(24, 47, 76, .08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    button, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(217, 163, 68, .8);
+      outline-offset: 3px;
+    }
+    .shell { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+
+    .site-header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: #173b65;
+      color: #fff;
+      font-family: Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.08em;
+    }
+    .brand-name { font-weight: 750; letter-spacing: -.025em; }
+    .header-note { color: var(--muted); font-size: 13px; }
+
+    main { padding: 36px 0 68px; }
+    .hero {
+      position: relative;
+      overflow: visible;
+      padding: 42px 44px 36px;
+      border-radius: 24px;
+      border: 1px solid #e1e8f0;
+      background: linear-gradient(135deg, #fff 0%, #f9fbfd 68%, #f0f5fa 100%);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 800px; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 14px;
+      color: #61758c;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: #bf913b; content: ""; }
+    h1 { margin: 0; max-width: 690px; font-size: clamp(32px, 4.2vw, 48px); line-height: 1.08; letter-spacing: -.055em; }
+    .hero-copy { margin: 14px 0 27px; max-width: 630px; color: #64758a; font-size: 15px; }
+    .search-wrap { position: relative; max-width: 790px; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 66px;
+      padding: 8px 9px 8px 18px;
+      border: 1px solid rgba(255, 255, 255, .32);
+      border-radius: 13px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 8px 25px rgba(8, 37, 27, .15);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .search-box:focus-within { border-color: #e7b654; box-shadow: 0 0 0 3px rgba(231, 182, 84, .18), 0 8px 25px rgba(8, 37, 27, .15); }
+    .search-icon { flex: 0 0 auto; width: 22px; height: 22px; color: #658078; }
+    .search-box input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .search-box input::placeholder { color: #87958e; }
+    .search-box input:focus-visible { outline: 0; }
+    .search-box input::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
+    .clear-search {
+      display: grid;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 9px;
+      background: #f0f4f0;
+      color: #52675f;
+      cursor: pointer;
+    }
+    .clear-search:hover { background: #e3ece6; }
+    .search-hint { margin: 9px 3px 0; color: #697a8f; font-size: 12px; }
+    .search-hint strong { color: #314e70; font-weight: 700; }
+    .suggestions {
+      position: absolute;
+      z-index: 5;
+      top: calc(100% + 8px);
+      right: 0;
+      left: 0;
+      overflow: hidden;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 15px 34px rgba(15, 39, 30, .2);
+    }
+    .suggestions-heading { padding: 7px 10px 6px; color: #73837c; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .suggestion {
+      display: flex;
+      width: 100%;
+      min-height: 54px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .suggestion:hover, .suggestion:focus-visible { background: #f1f6f2; }
+    .suggestion-name { display: block; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .suggestion-cin { display: block; margin-top: 2px; color: #76857e; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+    .suggestion-arrow { flex: 0 0 auto; color: var(--green); font-size: 18px; }
+
+    .directory-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 25px; max-width: 790px; }
+    .stat { display: flex; align-items: baseline; gap: 8px; padding: 13px 15px; border: 1px solid #e2e8ef; border-radius: 11px; background: #fff; color: #66778c; font-size: 11px; }
+    .stat strong { color: #173b65; font-size: 19px; letter-spacing: -.03em; }
+
+    .toolbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 22px;
+      margin: 30px 0 18px;
+    }
+    .section-title { margin: 0; font-size: 21px; letter-spacing: -.035em; }
+    .section-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .filters { display: flex; align-items: end; gap: 10px; }
+    .filter-field { display: grid; gap: 5px; }
+    .filter-field label { color: #53655d; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .filter-field select {
+      min-width: 158px;
+      min-height: 44px;
+      padding: 0 32px 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .filter-field.status select { min-width: 170px; }
+    .result-count { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+    .result-count strong { color: var(--ink); }
+    .results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .company-card {
+      display: block;
+      min-width: 0;
+      padding: 18px 19px 16px;
+      border: 1px solid #e0e6ed;
+      border-radius: 14px;
+      background: var(--card);
+      min-height: 150px;
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(24, 48, 39, .025);
+      cursor: pointer;
+      transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+    }
+    .company-card:hover { transform: translateY(-2px); border-color: #9cb3cb; box-shadow: var(--shadow); }
+    .company-card:active { transform: scale(.995); background: #fbfdfb; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .company-name { margin: 0; color: var(--ink); font-size: 16px; font-weight: 760; line-height: 1.4; letter-spacing: -.018em; overflow-wrap: anywhere; }
+    .previous-name { margin: 7px 0 0; color: #68778a; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .previous-name strong { color: #53655d; font-weight: 650; }
+    .status-pill {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 6px;
+      min-height: 25px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #edf4ef;
+      color: #276a4c;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .status-pill::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .status-pill.off { background: #f6eded; color: #a64d4a; }
+    .status-pill.liquidation { background: #fff4e5; color: #95651d; }
+    .status-pill.amalgamated { background: #edf0f8; color: #58668b; }
+    .card-meta {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr .9fr 1fr;
+      gap: 15px;
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid #edf0ed;
+    }
+    .meta-label { display: block; margin-bottom: 5px; color: #728197; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .meta-value { display: block; overflow: hidden; color: #2d425d; font-size: 12px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-value.cin { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: -.025em; }
+    .empty-state, .error-state {
+      padding: 38px 24px;
+      border: 1px dashed #cbd8ce;
+      border-radius: 16px;
+      background: rgba(255,255,255,.55);
+      text-align: center;
+    }
+    .empty-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 13px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 20px;
+    }
+    .empty-state h3, .error-state h3 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
+    .empty-state p, .error-state p { max-width: 480px; margin: 7px auto 0; color: var(--muted); font-size: 13px; }
+    .empty-state.no-results { border-style: solid; border-color: #e1e7e1; background: #fff; }
+    .clear-filters {
+      margin-top: 17px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid #cedbd1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .show-more-wrap { display: flex; justify-content: center; margin-top: 18px; }
+    .show-more {
+      min-height: 46px;
+      padding: 10px 18px;
+      border: 1px solid #cddbd0;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .show-more:hover { background: #f7fbf8; }
+    .data-note { display: flex; align-items: center; gap: 8px; margin-top: 25px; color: #87938c; font-size: 11px; }
+    .data-note svg { flex: 0 0 auto; width: 15px; height: 15px; }
+    .site-footer { padding: 18px 0 28px; border-top: 1px solid #e0e7e1; color: #7a8880; font-size: 11px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
+
+    dialog.detail-dialog {
+      width: min(590px, calc(100% - 28px));
+      max-width: none;
+      max-height: min(86vh, 760px);
+      padding: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #dbe3dc;
+      border-radius: 20px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(10, 31, 23, .28);
+    }
+    dialog.detail-dialog::backdrop { background: rgba(14, 32, 25, .55); backdrop-filter: blur(3px); }
+    .dialog-topline { height: 5px; background: linear-gradient(90deg, #173b65 0%, #4c79a7 70%, #bf913b 100%); }
+    .dialog-content { padding: 26px 28px 29px; }
+    .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .dialog-eyebrow { margin: 0 0 7px; color: var(--green); font-size: 10px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .dialog-heading h2 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.045em; overflow-wrap: anywhere; }
+    .dialog-close {
+      display: grid;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid #e0e7e1;
+      border-radius: 10px;
+      background: #fff;
+      color: #52645b;
+      font-size: 21px;
+      cursor: pointer;
+    }
+    .detail-statusline { display: flex; align-items: center; gap: 10px; margin-top: 17px; }
+    .detail-state { color: #68796f; font-size: 12px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin: 25px 0 0; border-top: 1px solid #e8ede9; }
+    .detail-item { min-width: 0; padding: 15px 0 13px; border-bottom: 1px solid #e8ede9; }
+    .detail-item.wide { grid-column: 1 / -1; }
+    .detail-item dt { margin-bottom: 5px; color: #849189; font-size: 9px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .detail-item dd { margin: 0; color: #203a30; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+    .detail-item dd.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .copy-cin {
+      margin-top: 8px;
+      min-height: 44px;
+      padding: 8px 11px;
+      border: 1px solid #dbe6dd;
+      border-radius: 6px;
+      background: #f8fbf8;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .loading, .error-state { margin-top: 24px; }
+    .loading {
+      padding: 30px;
+      border: 1px solid #e0e7e1;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      .results-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 32px, 600px); }
+      .site-header { height: 65px; }
+      .header-note { max-width: 135px; font-size: 11px; text-align: right; }
+      main { padding-top: 22px; }
+      .hero { padding: 29px 22px 25px; border-radius: 18px; }
+      .hero-content { max-width: 100%; }
+      h1 { max-width: 500px; font-size: clamp(30px, 8vw, 42px); }
+      .hero-copy { max-width: 470px; font-size: 13px; }
+      .search-box { min-height: 62px; gap: 10px; padding-left: 14px; }
+      .search-box input { height: 48px; font-size: 16px; }
+      .directory-stats { gap: 15px 21px; margin-top: 20px; }
+      .stat { gap: 5px; font-size: 10px; }
+      .stat strong { font-size: 15px; }
+      .toolbar { align-items: stretch; flex-direction: column; gap: 14px; margin-top: 24px; }
+      .filters { display: grid; grid-template-columns: 1fr 1fr; }
+      .filter-field select, .filter-field.status select { width: 100%; min-width: 0; min-height: 48px; font-size: 13px; }
+      .results-grid { grid-template-columns: 1fr; gap: 9px; }
+      .company-card { min-height: 0; padding: 17px 16px; }
+      .card-meta { gap: 9px; }
+      .meta-label { font-size: 10px; }
+      .meta-value { font-size: 12px; }
+      .meta-value.cin { font-size: 11px; }
+      .empty-state { padding: 30px 17px; }
+      dialog.detail-dialog { width: 100%; max-height: min(90vh, 760px); max-height: min(90dvh, 760px); margin: auto 0 0; border-radius: 20px 20px 0 0; }
+      .dialog-content { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+      .footer-inner { flex-direction: column; gap: 5px; }
+      .directory-stats { grid-template-columns: 1fr; gap: 8px; }
+      .stat { justify-content: space-between; padding: 10px 13px; }
+    }
+    @media (max-width: 420px) {
+      .shell { width: calc(100% - 24px); }
+      .brand-name { font-size: 13px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .header-note { max-width: 110px; }
+      .hero { padding-inline: 17px; }
+      .search-icon { width: 19px; height: 19px; }
+      .clear-search { width: 44px; height: 44px; }
+      .card-meta { grid-template-columns: 1.2fr .8fr; }
+      .dialog-content { padding: 22px 18px 23px; }
+      .dialog-heading h2 { font-size: 21px; }
+      .detail-grid { gap: 0 14px; }
+    }
+    @media (hover: none) {
+      .company-card:hover { transform: none; box-shadow: 0 2px 8px rgba(24, 48, 39, .025); }
+      .company-card:active, .show-more:active, .clear-filters:active { background: #eef5ef; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#" aria-label="Company Search home">
+        <span class="brand-mark" aria-hidden="true">CF</span>
+        <span class="brand-name">CompanyFinder <span style="color:#24568a">India</span></span>
+      </a>
+      <span class="header-note">Indian company records, made easier to find</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <p class="eyebrow">India company directory</p>
+        <h1 id="page-title">Company intelligence, made easier to find.</h1>
+        <p class="hero-copy">Search Indian company records by name, former name, or CIN. Compare key details at a glance, then open a complete record when you need more.</p>
+        <div class="search-wrap" id="searchWrap">
+          <form class="search-box" id="searchForm" role="search" autocomplete="off">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.9" cy="10.9" r="6.6" stroke="currentColor" stroke-width="1.8"></circle>
+              <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+            <input id="searchInput" type="search" maxlength="160" enterkeyhint="search" autocapitalize="off" spellcheck="false" placeholder="Search a company name, previous name, or CIN…" aria-label="Search company name, previous name, or CIN" aria-controls="suggestions">
+            <button class="clear-search" id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+            </button>
+          </form>
+          <div class="suggestions" id="suggestions" role="listbox" aria-label="Matching companies" hidden></div>
+          <p class="search-hint">Try a partial name or a small spelling variation. <strong>“Pvt”, “Private”, “Ltd”, “Infra” and “Tech” are understood.</strong></p>
+        </div>
+        <div class="directory-stats" aria-label="Directory summary">
+          <div class="stat"><strong id="companyTotal">—</strong><span>company records</span></div>
+          <div class="stat"><strong id="stateTotal">—</strong><span>states represented</span></div>
+          <div class="stat"><strong id="statusTotal">—</strong><span>company statuses</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="loading" class="loading" role="status">Loading company records…</div>
+    <section id="app" hidden aria-label="Searchable company directory">
+      <div class="toolbar">
+        <div>
+          <h2 class="section-title">Company records</h2>
+          <p class="section-subtitle">Select a company to see its complete record.</p>
+        </div>
+        <div class="filters" aria-label="Company filters">
+          <div class="filter-field">
+            <label for="stateFilter">State</label>
+            <select id="stateFilter"><option value="">All States</option></select>
+          </div>
+          <div class="filter-field status">
+            <label for="statusFilter">Company status</label>
+            <select id="statusFilter"><option value="">All Statuses</option></select>
+          </div>
+        </div>
+      </div>
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
+      <div id="results" class="results-grid"></div>
+      <div class="show-more-wrap" id="showMoreWrap" hidden>
+        <button class="show-more" id="showMore" type="button">Show more companies</button>
+      </div>
+      <p class="data-note">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 9v4M10 6.4h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        Company details are shown as provided in the uploaded CSV.
+      </p>
+    </section>
+    <section class="error-state" id="errorState" hidden aria-live="polite">
+      <div class="empty-icon" aria-hidden="true">!</div>
+      <h3>Company data could not be loaded</h3>
+      <p id="errorMessage">Keep index.html and companies.csv in the same folder. When testing on your computer, open the folder through a local web server.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>CompanyFinder India · Company directory</span>
+      <span>Clear company information for confident research</span>
+    </div>
+  </footer>
+
+  <dialog class="detail-dialog" id="detailDialog" aria-labelledby="detailTitle">
+    <div class="dialog-topline" aria-hidden="true"></div>
+    <div class="dialog-content">
+      <div class="dialog-heading">
+        <div>
+          <p class="dialog-eyebrow">Company record</p>
+          <h2 id="detailTitle"></h2>
+        </div>
+        <button class="dialog-close" id="closeDialog" type="button" aria-label="Close company details">×</button>
+      </div>
+      <div class="detail-statusline" id="detailStatusline"></div>
+      <dl class="detail-grid" id="detailGrid"></dl>
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const CSV_PATH = "./companies.csv";
+    const MAX_VISIBLE = 60;
+    const MAX_SEARCH_LENGTH = 160;
+    const ALIASES = {
+      pvt: "private",
+      private: "private",
+      ltd: "limited",
+      limited: "limited",
+      infra: "infra",
+      infrastructure: "infra",
+      tech: "tech",
+      technology: "tech"
+    };
+    const currencyFormatter = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0
+    });
+    const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC"
+    });
+
+    const elements = {
+      app: document.getElementById("app"),
+      loading: document.getElementById("loading"),
+      errorState: document.getElementById("errorState"),
+      errorMessage: document.getElementById("errorMessage"),
+      searchForm: document.getElementById("searchForm"),
+      searchWrap: document.getElementById("searchWrap"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearch: document.getElementById("clearSearch"),
+      suggestions: document.getElementById("suggestions"),
+      stateFilter: document.getElementById("stateFilter"),
+      statusFilter: document.getElementById("statusFilter"),
+      results: document.getElementById("results"),
+      resultCount: document.getElementById("resultCount"),
+      showMoreWrap: document.getElementById("showMoreWrap"),
+      showMore: document.getElementById("showMore"),
+      companyTotal: document.getElementById("companyTotal"),
+      stateTotal: document.getElementById("stateTotal"),
+      statusTotal: document.getElementById("statusTotal"),
+      detailDialog: document.getElementById("detailDialog"),
+      detailTitle: document.getElementById("detailTitle"),
+      detailStatusline: document.getElementById("detailStatusline"),
+      detailGrid: document.getElementById("detailGrid"),
+      closeDialog: document.getElementById("closeDialog")
+    };
+
+    let companies = [];
+    let visibleLimit = MAX_VISIBLE;
+    let activeSuggestion = -1;
+
+    function parseCsv(text) {
+      const source = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let value = "";
+      let quoted = false;
+
+      for (let i = 0; i < source.length; i += 1) {
+        const character = source[i];
+        if (quoted) {
+          if (character === '"' && source[i + 1] === '"') {
+            value += '"';
+            i += 1;
+          } else if (character === '"') {
+            quoted = false;
+          } else {
+            value += character;
+          }
+        } else if (character === '"') {
+          quoted = true;
+        } else if (character === ",") {
+          row.push(value);
+          value = "";
+        } else if (character === "\n" || character === "\r") {
+          if (character === "\r" && source[i + 1] === "\n") i += 1;
+          row.push(value);
+          if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+          row = [];
+          value = "";
+        } else {
+          value += character;
+        }
+      }
+      if (value !== "" || row.length > 0) {
+        row.push(value);
+        if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      }
+      if (rows.length < 2) throw new Error("The CSV does not contain any company rows.");
+
+      const headers = rows[0].map((header) => header.trim().toLowerCase());
+      const required = ["company_number", "name", "old_name", "state", "incorporated", "status", "paid_up_capital_inr"];
+      const missing = required.filter((header) => !headers.includes(header));
+      if (missing.length) throw new Error("The CSV is missing these columns: " + missing.join(", "));
+
+      const column = {};
+      required.forEach((header) => { column[header] = headers.indexOf(header); });
+      return rows.slice(1).map((cells) => {
+        const get = (header) => String(cells[column[header]] ?? "").trim();
+        const capitalText = get("paid_up_capital_inr").replace(/,/g, "");
+        const capital = capitalText === "" ? NaN : Number(capitalText);
+        return {
+          companyNumber: get("company_number"),
+          name: get("name"),
+          oldName: get("old_name"),
+          state: get("state"),
+          incorporated: get("incorporated"),
+          status: get("status"),
+          paidUpCapital: capital
+        };
+      }).filter((company) => company.name && company.companyNumber);
+    }
+
+    function normalize(value) {
+      return String(value ?? "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((token) => ALIASES[token] || token)
+        .join(" ");
+    }
+
+    function compact(value) {
+      return String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function editDistanceWithin(a, b, limit) {
+      if (Math.abs(a.length - b.length) > limit) return limit + 1;
+      let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+      for (let i = 1; i <= a.length; i += 1) {
+        const current = [i];
+        let rowMinimum = i;
+        for (let j = 1; j <= b.length; j += 1) {
+          current[j] = Math.min(
+            current[j - 1] + 1,
+            previous[j] + 1,
+            previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+          );
+          rowMinimum = Math.min(rowMinimum, current[j]);
+        }
+        if (rowMinimum > limit) return limit + 1;
+        previous = current;
+      }
+      return previous[b.length];
+    }
+
+    function prepareSearchField(value, weight, isCin) {
+      const normalized = normalize(value);
+      return {
+        normalized,
+        tokens: normalized ? normalized.split(" ") : [],
+        compact: isCin ? compact(value) : "",
+        weight,
+        isCin
+      };
+    }
+
+    function prepareCompany(company) {
+      return {
+        ...company,
+        display: {
+          incorporated: formatDate(company.incorporated),
+          paidUpCapital: formatCapital(company.paidUpCapital)
+        },
+        searchFields: [
+          prepareSearchField(company.companyNumber, 14, true),
+          prepareSearchField(company.name, 10, false),
+          prepareSearchField(company.oldName, 6, false)
+        ]
+      };
+    }
+
+    function scoreField(query, field) {
+      const normalizedField = field.normalized;
+      if (!query.normalized || !normalizedField) return 0;
+      let score = 0;
+      if (normalizedField === query.normalized) score = 130 + field.weight;
+      else if (normalizedField.includes(query.normalized)) score = 110 + field.weight;
+      else if (field.isCin && query.compact.length >= 3 && field.compact.includes(query.compact)) score = 125 + field.weight;
+      let tokenScore = 0;
+      for (const queryToken of query.tokens) {
+        let best = 0;
+        for (const fieldToken of field.tokens) {
+          if (fieldToken === queryToken) {
+            best = Math.max(best, 22);
+          } else if (queryToken.length >= 2 && fieldToken.startsWith(queryToken)) {
+            best = Math.max(best, 17);
+          } else if (queryToken.length >= 4 && fieldToken.length >= 4) {
+            const allowed = queryToken.length >= 8 ? 2 : 1;
+            const distance = editDistanceWithin(queryToken, fieldToken, allowed);
+            if (distance <= allowed) best = Math.max(best, 13 - distance * 3);
+          }
+        }
+        if (!best) return score;
+        tokenScore += best;
+      }
+      if (tokenScore) score = Math.max(score, 40 + field.weight + tokenScore);
+      return score;
+    }
+
+    function scoreCompany(company, query) {
+      return Math.max(
+        scoreField(query, company.searchFields[0]),
+        scoreField(query, company.searchFields[1]),
+        scoreField(query, company.searchFields[2])
+      );
+    }
+
+    function makeStatusPill(status) {
+      const pill = document.createElement("span");
+      pill.className = "status-pill";
+      const normalized = String(status || "").toLowerCase();
+      if (normalized.includes("strike")) pill.classList.add("off");
+      else if (normalized.includes("liquid")) pill.classList.add("liquidation");
+      else if (normalized.includes("amalgamat")) pill.classList.add("amalgamated");
+      pill.textContent = status || "Status not listed";
+      return pill;
+    }
+
+    function formatDate(dateText) {
+      if (!dateText) return "Not listed";
+      const parts = dateText.split("-");
+      if (parts.length !== 3) return dateText;
+      const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+      return Number.isNaN(date.getTime()) ? dateText : dateFormatter.format(date);
+    }
+
+    function formatCapital(capital) {
+      return Number.isFinite(capital) ? currencyFormatter.format(capital) : "Not listed";
+    }
+
+    function appendText(parent, tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+
+    function addFilterOptions(select, values, allLabel) {
+      select.replaceChildren();
+      const all = document.createElement("option");
+      all.value = "";
+      all.textContent = allLabel;
+      select.append(all);
+      values.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.append(option);
+      });
+    }
+
+    function initializeDirectory() {
+      companies.sort((a, b) => a.name.localeCompare(b.name));
+      const states = [...new Set(companies.map((company) => company.state).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const statuses = [...new Set(companies.map((company) => company.status).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      addFilterOptions(elements.stateFilter, states, "All States");
+      addFilterOptions(elements.statusFilter, statuses, "All Statuses");
+      elements.companyTotal.textContent = companies.length.toLocaleString("en-IN");
+      elements.stateTotal.textContent = states.length.toLocaleString("en-IN");
+      elements.statusTotal.textContent = statuses.length.toLocaleString("en-IN");
+      elements.loading.hidden = true;
+      elements.app.hidden = false;
+      render();
+    }
+
+    function matchingCompanies() {
+      const query = elements.searchInput.value.slice(0, MAX_SEARCH_LENGTH).trim();
+      const state = elements.stateFilter.value;
+      const status = elements.statusFilter.value;
+      let results = companies.filter((company) => (!state || company.state === state) && (!status || company.status === status));
+      if (query) {
+        const normalized = normalize(query);
+        const searchQuery = { normalized, tokens: normalized ? normalized.split(" ") : [], compact: compact(query) };
+        results = results
+          .map((company) => ({ company, score: scoreCompany(company, searchQuery) }))
+          .filter((entry) => entry.score > 0)
+          .sort((a, b) => b.score - a.score || a.company.name.localeCompare(b.company.name))
+          .map((entry) => entry.company);
+      }
+      return results;
+    }
+
+    function renderSuggestions(results, query) {
+      elements.suggestions.replaceChildren();
+      activeSuggestion = -1;
+      if (query.length < 2 || results.length === 0) {
+        elements.suggestions.hidden = true;
+        return;
+      }
+      appendText(elements.suggestions, "div", "suggestions-heading", "Matching companies · " + Math.min(5, results.length));
+      results.slice(0, 5).forEach((company, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "suggestion";
+        button.role = "option";
+        button.setAttribute("aria-selected", "false");
+        button.id = "suggestion-" + index;
+        const left = document.createElement("span");
+        const name = appendText(left, "span", "suggestion-name", company.name);
+        name.title = company.name;
+        appendText(left, "span", "suggestion-cin", company.companyNumber);
+        button.append(left);
+        appendText(button, "span", "suggestion-arrow", "↗");
+        button.addEventListener("click", () => {
+          elements.searchInput.value = company.name;
+          render();
+          elements.suggestions.hidden = true;
+          openDetails(company);
+        });
+        elements.suggestions.append(button);
+      });
+      elements.suggestions.hidden = false;
+    }
+
+    function createCompanyCard(company) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "company-card";
+      card.setAttribute("aria-label", "Open details for " + company.name + ", CIN " + company.companyNumber);
+
+      const top = document.createElement("div");
+      top.className = "card-top";
+      const titleBlock = document.createElement("div");
+      titleBlock.style.minWidth = "0";
+      appendText(titleBlock, "h3", "company-name", company.name);
+      if (company.oldName) {
+        const previous = document.createElement("p");
+        previous.className = "previous-name";
+        const label = document.createElement("strong");
+        label.textContent = "Previous name: ";
+        previous.append(label, document.createTextNode(company.oldName));
+        titleBlock.append(previous);
+      }
+      top.append(titleBlock, makeStatusPill(company.status));
+      card.append(top);
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      const fields = [
+        ["CIN / company no.", company.companyNumber, "cin"],
+        ["State", company.state || "Not listed", ""],
+        ["Incorporated", company.display.incorporated, ""],
+        ["Paid-up capital", company.display.paidUpCapital, ""]
+      ];
+      fields.forEach(([label, value, valueClass]) => {
+        const cell = document.createElement("div");
+        appendText(cell, "span", "meta-label", label);
+        appendText(cell, "span", "meta-value" + (valueClass ? " " + valueClass : ""), value);
+        meta.append(cell);
+      });
+      card.append(meta);
+      card.addEventListener("click", () => openDetails(company));
+      return card;
+    }
+
+    function createEmptyState() {
+      const section = document.createElement("div");
+      section.className = "empty-state no-results";
+      const icon = appendText(section, "div", "empty-icon", "⌕");
+      icon.setAttribute("aria-hidden", "true");
+      appendText(section, "h3", "", "No matching companies found");
+      appendText(section, "p", "", "Try a shorter name, a different spelling, or a CIN. You can also clear a filter to broaden the results.");
+      if (elements.stateFilter.value || elements.statusFilter.value) {
+        const clear = appendText(section, "button", "clear-filters", "Clear filters");
+        clear.type = "button";
+        clear.addEventListener("click", () => {
+          elements.stateFilter.value = "";
+          elements.statusFilter.value = "";
+          visibleLimit = MAX_VISIBLE;
+          render();
+        });
+      }
+      return section;
+    }
+
+    function render() {
+      if (!companies.length) return;
+      const query = elements.searchInput.value.slice(0, MAX_SEARCH_LENGTH).trim();
+      const hasFilters = Boolean(elements.stateFilter.value || elements.statusFilter.value);
+      elements.clearSearch.hidden = !elements.searchInput.value;
+      const matches = matchingCompanies();
+      renderSuggestions(matches, query);
+      elements.results.replaceChildren();
+      elements.showMoreWrap.hidden = true;
+
+      const filteredMessage = matches.length === 1 ? "1 company found" : matches.length.toLocaleString("en-IN") + " companies found";
+      elements.resultCount.textContent = !query && !hasFilters
+        ? matches.length.toLocaleString("en-IN") + " companies in this directory"
+        : filteredMessage + (query ? " for “" + query + "”" : " with these filters");
+      if (matches.length === 0) {
+        elements.results.append(createEmptyState());
+        return;
+      }
+      const visible = matches.slice(0, !query && !hasFilters ? matches.length : visibleLimit);
+      visible.forEach((company) => elements.results.append(createCompanyCard(company)));
+      if (matches.length > visible.length) {
+        elements.showMoreWrap.hidden = false;
+        elements.showMore.textContent = "Show " + Math.min(MAX_VISIBLE, matches.length - visible.length).toLocaleString("en-IN") + " more · " + (matches.length - visible.length).toLocaleString("en-IN") + " remaining";
+      }
+    }
+
+    function addDetailItem(label, value, wide, isMono) {
+      const item = document.createElement("div");
+      item.className = "detail-item" + (wide ? " wide" : "");
+      appendText(item, "dt", "", label);
+      const dd = appendText(item, "dd", isMono ? "mono" : "", value || "Not listed");
+      elements.detailGrid.append(item);
+      return dd;
+    }
+
+    function openDetails(company) {
+      elements.detailTitle.textContent = company.name;
+      elements.detailStatusline.replaceChildren();
+      elements.detailGrid.replaceChildren();
+      elements.detailStatusline.append(makeStatusPill(company.status));
+      const state = document.createElement("span");
+      state.className = "detail-state";
+      state.textContent = company.state || "State not listed";
+      elements.detailStatusline.append(state);
+
+      const cin = addDetailItem("CIN / company number", company.companyNumber, true, true);
+      const copy = document.createElement("button");
+      copy.className = "copy-cin";
+      copy.type = "button";
+      copy.textContent = "Copy CIN";
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(company.companyNumber);
+          copy.textContent = "Copied";
+          window.setTimeout(() => { copy.textContent = "Copy CIN"; }, 1400);
+        } catch {
+          copy.textContent = "Select CIN above";
+        }
+      });
+      cin.append(document.createElement("br"), copy);
+      addDetailItem("Previous company name", company.oldName || "No previous name listed", true, false);
+      addDetailItem("State", company.state || "Not listed", false, false);
+      addDetailItem("Current status", company.status || "Not listed", false, false);
+      addDetailItem("Date of incorporation", company.display.incorporated, false, false);
+      addDetailItem("Paid-up capital", company.display.paidUpCapital, false, false);
+
+      if (!elements.detailDialog.open) elements.detailDialog.showModal();
+    }
+
+    elements.searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      elements.suggestions.hidden = true;
+    });
+    elements.searchInput.addEventListener("input", () => {
+      visibleLimit = MAX_VISIBLE;
+      render();
+    });
+    elements.searchInput.addEventListener("keydown", (event) => {
+      const options = [...elements.suggestions.querySelectorAll(".suggestion")];
+      if (event.key === "ArrowDown" && options.length) {
+        event.preventDefault();
+        activeSuggestion = Math.min(activeSuggestion + 1, options.length - 1);
+        options[activeSuggestion].focus();
+      } else if (event.key === "Escape") {
+        elements.suggestions.hidden = true;
+      }
+    });
+    elements.suggestions.addEventListener("keydown", (event) => {
+      const options = [...elements.suggestions.querySelectorAll(".suggestion")];
+      const current = options.indexOf(document.activeElement);
+      if (event.key === "ArrowDown" && options.length) {
+        event.preventDefault();
+        options[Math.min(current + 1, options.length - 1)].focus();
+      } else if (event.key === "ArrowUp" && options.length) {
+        event.preventDefault();
+        if (current <= 0) elements.searchInput.focus();
+        else options[current - 1].focus();
+      } else if (event.key === "Escape") {
+        elements.suggestions.hidden = true;
+        elements.searchInput.focus();
+      }
+    });
+    elements.clearSearch.addEventListener("click", () => {
+      elements.searchInput.value = "";
+      visibleLimit = MAX_VISIBLE;
+      elements.searchInput.focus();
+      render();
+    });
+    elements.stateFilter.addEventListener("change", () => { visibleLimit = MAX_VISIBLE; render(); });
+    elements.statusFilter.addEventListener("change", () => { visibleLimit = MAX_VISIBLE; render(); });
+    elements.showMore.addEventListener("click", () => {
+      visibleLimit += MAX_VISIBLE;
+      render();
+    });
+    elements.closeDialog.addEventListener("click", () => elements.detailDialog.close());
+    elements.detailDialog.addEventListener("click", (event) => {
+      if (event.target === elements.detailDialog) elements.detailDialog.close();
+    });
+    document.addEventListener("click", (event) => {
+      if (!elements.searchWrap.contains(event.target)) elements.suggestions.hidden = true;
+    });
+
+    async function loadCompanies() {
+      try {
+        const response = await fetch(CSV_PATH, { cache: "no-cache" });
+        if (!response.ok) throw new Error("Could not read companies.csv (HTTP " + response.status + ").");
+        const csvText = await response.text();
+        companies = parseCsv(csvText).map(prepareCompany);
+        initializeDirectory();
+      } catch (error) {
+        elements.loading.hidden = true;
+        elements.errorMessage.textContent = error instanceof Error
+          ? error.message + " Keep both files together and use a local web server for local testing."
+          : "Keep index.html and companies.csv in the same folder and open them through a local web server.";
+        elements.errorState.hidden = false;
+      }
+    }
+
+    loadCompanies();
+  </script>
+</body>
+</html>
